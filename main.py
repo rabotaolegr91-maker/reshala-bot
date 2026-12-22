@@ -213,9 +213,9 @@ async def handle_photo(message: types.Message):
                 timeout=45,
             )
 
-            increment_requests(message.from_user.id)
-            reply_text = (response.text or "Пустой ответ от модели.")[:4000]
-            await wait_msg.edit_text(reply_text)
+      increment_requests(message.from_user.id)
+      reply_text = (response.text or "Пустой ответ от модели.")[:4000]
+      await wait_msg.edit_text(reply_text)
         except asyncio.TimeoutError:
             logging.warning("Photo timeout for user %s", message.from_user.id)
             await wait_msg.edit_text("Модель не уложилась в 45 сек. Попробуй ещё раз.")

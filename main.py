@@ -197,8 +197,7 @@ async def handle_photo(message: types.Message):
         await bot.download(photo, destination=file_io)
         image_bytes = file_io.getvalue()
         caption = message.caption or "Опиши что на картинке"
-
-    response = genai.GenerativeModel(
+        response = genai.GenerativeModel(
                 model_name="gemini-3.8-flash",
                 system_instruction=get_system_instruction(mode),
             ).generate_content(

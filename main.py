@@ -198,21 +198,34 @@ async def handle_photo(message: types.Message):
         image_bytes = file_io.getvalue()
         caption = message.caption or "Опиши что на картинке"
 
-        response = genai.GenerativeModel(
-            model_name="gemini-3.8-flash",
-            system_instruction=get_system_instruction(mode)
-        ).generate_content(
-            [
-                {"mime_type": "image/jpeg", "data": image_bytes},
-                caption
-            ]
-        )
+        response = await asyncio.wait_for(
+                asyncio.to_thread(
+                    lambda: genai.GenerativeModel(
+                        model_name="gemini-3.8-flash",
+                        system_instruction=get_system_instruction(mode),
+                    ).generate_content(
+                        [
+                            {"mime_type": "image/jpeg", "data": image_bytes},
+                            caption,
+                        ]
+                    )
+                ),
+                timeout=45,
+            )
 
-        increment_requests(message.from_user.id)
-        await wait_msg.edit_text(response.text)
-    except Exception as e:
-        logging.error(f"Photo error: {e}")
-        await wait_msg.edit_text("⚠️ Не удалось разобрать изображение. Попробуй прислать еще раз.")
+            increment_requests(message.from_user.id)
+            reply_text = (response.text or "Пустой ответ от модели.")[:4000]
+            await wait_msg.edit_text(reply_text)
+        except asyncio.TimeoutError:
+            logging.warning("Photo timeout for user %s", message.from_user.id)
+            await wait_msg.edit_text("Модель не уложилась в 45 сек. Попробуй ещё раз.")
+        except Exception as e:
+            logging.exception("Photo error: %s", e)
+            try:
+                await wait_msg.edit_text("⚠️ Не удалось разобрать изображение. Попробуй прислать ещё раз.")
+            except Exception:
+                pass
+
 
 @dp.message(F.voice)
 async def handle_voice(message: types.Message):

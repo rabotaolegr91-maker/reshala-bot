@@ -198,33 +198,27 @@ async def handle_photo(message: types.Message):
         image_bytes = file_io.getvalue()
         caption = message.caption or "Опиши что на картинке"
 
-        response = await asyncio.wait_for(
-                asyncio.to_thread(
-                    lambda: genai.GenerativeModel(
-                        model_name="gemini-3.8-flash",
-                        system_instruction=get_system_instruction(mode),
-                    ).generate_content(
-                        [
-                            {"mime_type": "image/jpeg", "data": image_bytes},
-                            caption,
-                        ]
-                    )
-                ),
-                timeout=45,
+                    response = genai.GenerativeModel(
+                model_name="gemini-3.8-flash",
+                system_instruction=get_system_instruction(mode),
+            ).generate_content(
+                [
+                    {"mime_type": "image/jpeg", "data": image_bytes},
+                    caption,
+                ]
             )
-       increment_requests(message.from_user.id)
-      reply_text = (response.text or "Пустой ответ от модели.")[:4000]
-      await wait_msg.edit_text(reply_text)
-
-    except asyncio.TimeoutError:
-            logging.warning("Photo timeout for user %s", message.from_user.id)
-            await wait_msg.edit_text("Модель не уложилась в 45 сек. Попробуй ещё раз.")
-    except Exception as e:
+            increment_requests(message.from_user.id)
+            reply_text = (response.text or "Пустой ответ от модели.")[:4000]
+            await wait_msg.edit_text(reply_text)
+        except Exception as e:
             logging.exception("Photo error: %s", e)
             try:
                 await wait_msg.edit_text("⚠️ Не удалось разобрать изображение. Попробуй прислать ещё раз.")
             except Exception:
                 pass
+
+                    
+                
 
 
 @dp.message(F.voice)
@@ -240,7 +234,7 @@ async def handle_voice(message: types.Message):
         audio_bytes = file_io.getvalue()
 
         response = genai.GenerativeModel(
-            model_name="",
+            model_name="gemini-3.8-flash', 
             system_instruction=get_system_instruction(mode)
         ).generate_content(
             [

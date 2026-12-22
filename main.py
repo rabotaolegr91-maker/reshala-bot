@@ -198,7 +198,7 @@ async def handle_photo(message: types.Message):
         image_bytes = file_io.getvalue()
         caption = message.caption or "Опиши что на картинке"
 
-                    response = genai.GenerativeModel(
+    response = genai.GenerativeModel(
                 model_name="gemini-3.8-flash",
                 system_instruction=get_system_instruction(mode),
             ).generate_content(
@@ -217,37 +217,6 @@ async def handle_photo(message: types.Message):
             except Exception:
                 pass
 
-                    
-                
-
-
-@dp.message(F.voice)
-async def handle_voice(message: types.Message):
-    if not await check_limits(message):
-        return
-    mode, _, _ = get_user(message.from_user.id)
-    wait_msg = await message.answer("🎙 Слушаю голосовое и раскладываю по полкам...")
-    try:
-        voice = message.voice
-        file_io = io.BytesIO()
-        await bot.download(voice, destination=file_io)
-        audio_bytes = file_io.getvalue()
-
-        response = genai.GenerativeModel(
-            model_name="gemini-3.8-flash', 
-            system_instruction=get_system_instruction(mode)
-        ).generate_content(
-            [
-                {"mime_type": "audio/ogg", "data": audio_bytes},
-                "Расшифруй это голосовое сообщение и разложи суть по 4 категориям: Мои хвосты, Должники/динамисты, Деньги, Идеи."
-            ]
-        )
-
-        increment_requests(message.from_user.id)
-        await wait_msg.edit_text(response.text)
-    except Exception as e:
-        logging.error(f"Voice error: {e}")
-        await wait_msg.edit_text("⚠️ Ошибка при распознавании голоса. Попробуй записать еще раз.")
 
 @dp.message(F.text)
 async def handle_text(message: types.Message):
